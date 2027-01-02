@@ -1,0 +1,219 @@
+# Left Rotate Array by K Places
+
+## Problem
+
+Given an integer array `nums` and a non-negative integer `k`, rotate the array to the **left** by `k` positions. Update the given array in place.
+
+In one left rotation, the first element moves to the end, and every other element moves one position toward the beginning. No elements are added or removed.
+
+**Example 1**
+
+```text
+Input:  nums = [1, 2, 3, 4, 5], k = 2
+Output: [3, 4, 5, 1, 2]
+```
+
+After rotating left by 2 places, `1` and `2` move to the end, and the remaining elements shift left.
+
+**Example 2**
+
+```text
+Input:  nums = [4, 9, 2, 7, 5], k = 7
+Output: [2, 7, 5, 4, 9]
+```
+
+Rotating 5 elements 5 times gives back the original array, so 7 rotations are the same as `7 % 5 = 2` rotations.
+
+## Approaches and Complexity
+
+Here `n` is the array length and `k` is the value after `k = k % n`.
+
+| # | Approach | Time Complexity | Space Complexity |
+|---|----------|-----------------|------------------|
+| 1 | Brute force (rotate one by one) | O(n × k), worst case O(n²) | O(1) |
+| 2 | Temporary array | O(n) | O(k) |
+| 3 | Reversal algorithm (optimal) | O(n) | O(1) |
+
+---
+
+## Approach 1: Brute Force
+
+Rotate the array by one position, and repeat this `k` times.
+
+### Algorithm
+
+1. If the array has 0 or 1 elements, return.
+2. Set `k = k % n` to skip full rotations.
+3. Repeat `k` times:
+   1. Store the first element in `first`.
+   2. Shift every other element one position to the left.
+   3. Put `first` at the last index.
+
+### Code
+
+```java
+class Solution {
+    public void leftRotation(int[] nums, int k) {
+        int n = nums.length;
+
+        // Rotation does not change an array with at most one element.
+        if (n <= 1) {
+            return;
+        }
+
+        k = k % n;
+
+        for (int i = 0; i < k; i++) {
+            int first = nums[0];
+
+            // Shift the remaining elements one position left.
+            for (int j = 1; j < n; j++) {
+                nums[j - 1] = nums[j];
+            }
+
+            nums[n - 1] = first;
+        }
+    }
+}
+```
+
+### Complexity
+
+- **Time:** O(n × k). Each of the `k` rotations shifts `n - 1` elements.
+- **Space:** O(1). Only one extra variable is used.
+
+---
+
+## Approach 2: Temporary Array
+
+Save the first `k` elements, shift the rest in one pass, then put the saved elements at the end.
+
+### Algorithm
+
+1. If the array has 0 or 1 elements, return.
+2. Set `k = k % n`.
+3. Copy the first `k` elements into `temp`.
+4. Shift the elements from index `k` to `n - 1` left by `k` positions.
+5. Copy `temp` into the last `k` positions.
+
+### Code
+
+```java
+class Solution {
+    public void leftRotation(int[] nums, int k) {
+        int n = nums.length;
+
+        // Rotation does not change an array with at most one element.
+        if (n <= 1) {
+            return;
+        }
+
+        k = k % n;
+        int[] temp = new int[k];
+
+        // Store the first k elements.
+        for (int i = 0; i < k; i++) {
+            temp[i] = nums[i];
+        }
+
+        // Shift the remaining elements left by k positions.
+        for (int i = k; i < n; i++) {
+            nums[i - k] = nums[i];
+        }
+
+        // Place the stored elements at the end.
+        for (int i = 0; i < k; i++) {
+            nums[n - k + i] = temp[i];
+        }
+    }
+}
+```
+
+### Complexity
+
+- **Time:** O(n). The three loops do `k + (n - k) + k = n + k` steps, and `k < n`.
+- **Space:** O(k) for the `temp` array.
+
+---
+
+## Approach 3: Reversal Algorithm (Optimal)
+
+Reverse the two parts separately, then reverse the whole array. The final reversal swaps the two parts and restores the order inside each one.
+
+### Algorithm
+
+1. If the array has 0 or 1 elements, return.
+2. Set `k = k % n`.
+3. Reverse the first `k` elements (`0` to `k - 1`).
+4. Reverse the remaining elements (`k` to `n - 1`).
+5. Reverse the whole array (`0` to `n - 1`).
+
+### Dry Run
+
+`nums = [1, 2, 3, 4, 5, 6, 7]`, `k = 3`
+
+| Step | Array |
+|------|-------|
+| Start | `[1, 2, 3, 4, 5, 6, 7]` |
+| Reverse `0` to `2` | `[3, 2, 1, 4, 5, 6, 7]` |
+| Reverse `3` to `6` | `[3, 2, 1, 7, 6, 5, 4]` |
+| Reverse `0` to `6` | `[4, 5, 6, 7, 1, 2, 3]` |
+
+### Code
+
+```java
+import java.util.Arrays;
+
+class Solution {
+    private void reverseRange(int[] nums, int left, int right) {
+        while (left < right) {
+            int temp = nums[left];
+            nums[left] = nums[right];
+            nums[right] = temp;
+
+            left++;
+            right--;
+        }
+    }
+
+    public void leftRotation(int[] nums, int k) {
+        int n = nums.length;
+
+        // Rotation does not change an array with at most one element.
+        if (n <= 1) {
+            return;
+        }
+
+        k = k % n;
+
+        reverseRange(nums, 0, k - 1);
+        reverseRange(nums, k, n - 1);
+        reverseRange(nums, 0, n - 1);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        int[] nums = {1, 2, 3, 4, 5, 6, 7};
+        int k = 3;
+
+        Solution s = new Solution();
+        s.leftRotation(nums, k);
+
+        System.out.println("Rotated array is: " + Arrays.toString(nums));
+    }
+}
+```
+
+**Output**
+
+```text
+Rotated array is: [4, 5, 6, 7, 1, 2, 3]
+```
+
+The same `Main` class works with the other two approaches.
+
+### Complexity
+
+- **Time:** O(n). Each element is swapped at most twice.
+- **Space:** O(1). The array is reversed in place.
